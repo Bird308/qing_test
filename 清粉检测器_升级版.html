@@ -1,0 +1,1019 @@
+def create_qingfen_website():
+    html_content = '''<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你是清粉吗？ - 历史认知检测</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; }
+        body { background: #0b0c10; color: #fff; min-height: 100vh; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        /* 导航栏 */
+        nav {
+            background: rgba(15,17,26,0.9);
+            backdrop-filter: blur(10px);
+            padding: 14px 0;
+            position: sticky; top:0; z-index:999;
+            border-bottom: 1px solid #2a2d3a;
+        }
+        .nav-inner { display:flex; align-items:center; justify-content:space-between; }
+        .nav-logo { font-size:20px; font-weight:700; color:#7aa2ff; }
+        .nav-links { display:flex; gap:22px; font-size:14px; color:#c9cddf; }
+        .nav-links a { color:#c9cddf; text-decoration:none; cursor:pointer; }
+        .nav-links a.active { color:#7aa2ff; font-weight:600; }
+
+        /* 首页英雄区 */
+        .hero {
+            background: linear-gradient(135deg, #11131f 0%, #171a2b 100%);
+            padding: 70px 0 50px;
+            border-radius: 20px;
+            margin-top:20px;
+            text-align:center;
+        }
+        .badge {
+            display:inline-block;
+            background:rgba(122,162,255,0.15);
+            color:#a1b8ff;
+            padding:6px 12px;
+            border-radius:999px;
+            font-size:12px;
+            margin-bottom:18px;
+        }
+        .hero h1 {
+            font-size:48px;
+            margin-bottom:12px;
+        }
+        .hero h1 span { color:#7aa2ff; }
+        .hero p {
+            color:#a9b1d6;
+            font-size:16px;
+            max-width:600px;
+            margin:0 auto 28px;
+            line-height:1.6;
+        }
+        .btns { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+        .btn {
+            padding:14px 26px;
+            border-radius:12px;
+            border:none;
+            font-size:16px;
+            cursor:pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg,#6c8cff,#7aa2ff);
+            color:#fff;
+        }
+        .btn-primary:hover { opacity:0.9; transform: translateY(-2px); }
+        .btn-secondary {
+            background: rgba(255,255,255,0.08);
+            color:#e2e5f0;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+
+        /* 数据统计 */
+        .stats {
+            display:flex; justify-content:center; gap:40px; margin-top:40px; flex-wrap:wrap;
+        }
+        .stat { text-align:center; }
+        .stat .num { font-size:36px; font-weight:700; }
+        .stat .label { color:#9aa4c2; font-size:13px; margin-top:6px; }
+
+        /* 页面通用 */
+        .page { display:none; padding:30px 0; }
+        .page.active { display:block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border:1px solid #2a2d3a;
+            border-radius:16px;
+            padding:22px;
+            margin-bottom:16px;
+        }
+
+        /* 测试页样式（保留原有核心样式） */
+        .question { font-size:20px; margin-bottom:16px; }
+        .options { display:flex; flex-direction:column; gap:10px; }
+        .option {
+            background: rgba(255,255,255,0.06);
+            padding:14px;
+            border-radius:12px;
+            cursor:pointer;
+            transition: background 0.2s;
+        }
+        .option:hover { background: rgba(255,255,255,0.1); }
+        .option.selected { background:#7aa2ff; color:#000; font-weight:600; }
+
+        /* 结果页 */
+        .score { font-size:32px; color:#f43f5e; font-weight:bold; margin:10px 0; }
+        .bar { height:12px; background:#2a2a2a; border-radius:6px; margin:8px 0; overflow:hidden; }
+        .bar-fill { height:100%; border-radius:6px; transition:width 0.5s ease; }
+
+        /* 博客、问答、投稿样式 */
+        .blog-list { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .blog-item { 
+            padding:18px; 
+            border-radius:12px; 
+            background:rgba(255,255,255,0.05);
+            cursor:pointer;
+            transition: all 0.2s;
+        }
+        .blog-item:hover { 
+            background:rgba(255,255,255,0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .blog-item h3 { margin-bottom:8px; }
+        .blog-item p { color:#a9b1d6; font-size:13px; }
+        
+        /* 博客详情页样式 */
+        .blog-detail {
+            max-width:800px;
+            margin:0 auto;
+        }
+        .blog-detail-header {
+            margin-bottom:20px;
+            padding-bottom:20px;
+            border-bottom:1px solid #2a2d3a;
+        }
+        .blog-detail-title {
+            font-size:28px;
+            margin-bottom:10px;
+            color:#7aa2ff;
+        }
+        .blog-detail-meta {
+            color:#9aa4c2;
+            font-size:14px;
+        }
+        .blog-content {
+            line-height:1.8;
+            font-size:16px;
+            margin-bottom:30px;
+            min-height:300px;
+            white-space: pre-wrap;
+        }
+        .blog-editor {
+            margin-bottom:20px;
+        }
+        .blog-editor textarea {
+            width:100%;
+            min-height:300px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid #2a2d3a;
+            color:#fff;
+            padding:16px;
+            border-radius:12px;
+            margin-bottom:10px;
+            outline:none;
+            font-size:16px;
+            line-height:1.8;
+            resize:vertical;
+        }
+        .blog-editor textarea:focus {
+            border-color:#7aa2ff;
+        }
+        .blog-actions {
+            display:flex;
+            gap:10px;
+            margin-top:20px;
+        }
+
+        .qa-item { padding:16px; border-bottom:1px solid #2a2d3a; }
+        .submit-form input, .submit-form textarea {
+            width:100%;
+            background:rgba(255,255,255,0.06);
+            border:none;
+            color:#fff;
+            padding:12px;
+            border-radius:10px;
+            margin-bottom:10px;
+            outline:none;
+        }
+        .submit-form input:focus, .submit-form textarea:focus {
+            border:1px solid #7aa2ff;
+        }
+
+        /* 题库管理页（保留原有功能） */
+        .admin-box { margin-bottom:20px; }
+        .admin-box input {
+            width:100%;
+            padding:10px;
+            background:#2a2a2a;
+            border:none;
+            color:white;
+            border-radius:8px;
+            margin-bottom:10px;
+            outline:none;
+        }
+        .del-btn {
+            float:right;
+            background:red;
+            color:white;
+            border:none;
+            padding:4px 8px;
+            border-radius:4px;
+            cursor:pointer;
+            transition:background 0.2s;
+        }
+        .del-btn:hover { background:#d32f2f; }
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav>
+    <div class="container nav-inner">
+        <div class="nav-logo">清粉检测中心</div>
+        <div class="nav-links">
+            <a onclick="showPage('home')" class="active">首页</a>
+            <a onclick="showPage('pro')">PRO 鉴定</a>
+            <a onclick="showPage('hair')">发型鉴定</a>
+            <a onclick="showPage('bank')">题库下载</a>
+            <a onclick="showPage('blog')">博客</a>
+            <a onclick="showPage('qa')">问答</a>
+            <a onclick="showPage('submit')">投稿</a>
+            <a onclick="showPage('admin')">题库管理</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- 首页 -->
+    <div id="home" class="page active">
+        <div class="hero">
+            <div class="badge">免费在线测试 · 无需注册</div>
+            <h1>你是<span>清粉</span>吗？</h1>
+            <p>清粉普遍具有粉圈心态，对于历史缺乏足够的唯物与第一性认识。本检测器旨在进行自我检测，如果鉴定为清粉，则说明需要调整历史观。每题清粉选项+5，反（正）清（常）选项-5，错误思想-1000</p>
+            <div class="btns">
+                <button class="btn btn-primary" onclick="startTest()">开始测试 →</button>
+                <button class="btn btn-secondary">PRO 深度鉴定</button>
+            </div>
+            <div class="stats">
+                <div class="stat"><div class="num" id="totalTestsNum">0</div><div class="label">累计测试次数</div></div>
+                <div class="stat"><div class="num" id="totalQuestionNum">0</div><div class="label">总题库数</div></div>
+                <div class="stat"><div class="num">20</div><div class="label">本次答题数</div></div>
+            </div>
+            <div class="card" style="max-width:800px; margin:20px auto 0;">
+                <h3>全网结果比例</h3>
+                <div id="globalRatioBars"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 测试页（保留原有所有测试逻辑） -->
+    <div id="test" class="page">
+        <div class="card">
+            <div class="question" id="qtitle">加载中...</div>
+            <div class="options" id="opts"></div>
+        </div>
+        <div style="text-align:center; margin-top:20px;">
+            <button class="btn btn-primary" id="nextBtn" disabled>下一题</button>
+            <p style="color:#9aa4c2; margin-top:10px;" id="progress"></p>
+        </div>
+    </div>
+
+    <!-- 结果页（保留原有分数分析） -->
+    <div id="result" class="page">
+        <div class="card">
+            <h1>你的检测结果</h1>
+            <div class="score" id="finalScore"></div>
+            <p id="resultDesc"></p>
+        </div>
+        <div class="card">
+            <h3>倾向分析</h3>
+            <div id="scoreBars"></div>
+        </div>
+        <div class="btns">
+            <button class="btn btn-primary" onclick="startTest()">再测一次</button>
+            <button class="btn btn-secondary" onclick="showPage('home')">返回首页</button>
+        </div>
+    </div>
+
+    <!-- 博客列表页 -->
+    <div id="blog" class="page">
+        <h2>历史博客</h2>
+        <div class="blog-list" style="margin-top:20px;">
+            <div class="blog-item" onclick="openBlogDetail(0)">
+                <h3>清粉是怎么形成的？</h3>
+                <p>从辫子戏聊起...</p>
+            </div>
+            <div class="blog-item" onclick="openBlogDetail(1)">
+                <h3>清朝有领土贡献和人口贡献吗？</h3>
+                <p>用第一性击破清粉逻辑...</p>
+            </div>
+            <div class="blog-item" onclick="openBlogDetail(2)">
+                <h3>为什么要跳出纵向对比视角，学会横向对比？</h3>
+                <p>纵向看发展，横向看对比...</p>
+            </div>
+            <div class="blog-item" onclick="openBlogDetail(3)">
+                <h3>清朝比其他封建王朝到底有哪些不一样？</h3>
+                <p>清朝的独特之处及对近代落后的责任...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 博客详情页 -->
+    <div id="blog-detail" class="page">
+        <div class="blog-detail">
+            <div class="blog-detail-header">
+                <h1 class="blog-detail-title" id="blogDetailTitle"></h1>
+                <div class="blog-detail-meta" id="blogDetailMeta">最后编辑时间：<span id="lastEditTime"></span></div>
+            </div>
+            
+            <!-- 文章内容展示区 -->
+            <div class="blog-content card" id="blogContentDisplay"></div>
+            
+            <!-- 文章编辑区 -->
+            <div class="blog-editor">
+                <h3>编辑文章内容</h3>
+                <textarea id="blogContentEditor" placeholder="请输入文章详细内容..."></textarea>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="blog-actions">
+                <button class="btn btn-primary" onclick="saveBlogContent()">保存文章</button>
+                <button class="btn btn-secondary" onclick="showPage('blog')">返回博客列表</button>
+                <button class="btn btn-secondary" onclick="clearBlogContent()" style="background:rgba(239,68,68,0.8);">清空内容</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 问答页 -->
+    <div id="qa" class="page">
+        <h2>常见问题</h2>
+        <div style="margin-top:20px;">
+            <div class="qa-item">
+                <strong>Q：为什么要做清粉检测？</strong>
+                <p>A：帮助大家自我检测，避免成为清粉这种饭圈人士，树立唯物史观。</p>
+            </div>
+            <div class="qa-item">
+                <strong>Q：题目是否客观？</strong>
+                <p>A：客观本身就是一个很主观的概念，可以自我标榜。本站基于唯物史观和第一性。</p>
+            </div>
+            <div class="qa-item">
+                <strong>Q：分数代表什么？</strong>
+                <p>A：分数仅代表对清朝的认知倾向，核心是引导唯物思考。</p>
+            </div>
+            <div class="qa-item">
+                <strong>Q：测试结果会保存吗？</strong>
+                <p>A：仅在本地浏览器保存统计数据，不会上传任何个人信息。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 投稿页 -->
+    <div id="submit" class="page">
+        <h2>投稿题目</h2>
+        <div class="submit-form" style="margin-top:20px;">
+            <input id="submitTitle" placeholder="题目内容（例如：你如何看待乾隆的十全武功？）">
+            <input id="submitOpt1" placeholder="清粉倾向选项（+5分）">
+            <input id="submitOpt2" placeholder="反清倾向选项（-5分）">
+            <input id="submitOpt3" placeholder="中立选项（0分）">
+            <input id="submitOpt4" placeholder="错误思想选项（-1000分，可选）">
+            <textarea id="submitDesc" placeholder="补充说明（可选）" rows="3"></textarea>
+            <button class="btn btn-primary" onclick="submitQuestion()">提交题目</button>
+        </div>
+    </div>
+
+    <!-- 题库管理页（保留原有所有题库功能） -->
+    <div id="admin" class="page">
+        <div class="card admin-box">
+            <h2>新增题目</h2>
+            <input id="title" placeholder="题目内容">
+            <input id="opt1" placeholder="清粉倾向选项（+5分）">
+            <input id="opt2" placeholder="反清倾向选项（-5分）">
+            <input id="opt3" placeholder="中立选项（0分）">
+            <input id="opt4" placeholder="错误思想选项（-100分）">
+            <button class="btn btn-primary" onclick="addQuestion()">添加题目</button>
+        </div>
+        <div class="card admin-box">
+            <h2>题库列表（<span id="qcount">0</span> 题）</h2>
+            <div id="list"></div>
+        </div>
+        <div class="btns">
+            <button class="btn btn-secondary" onclick="showPage('home')">返回首页</button>
+        </div>
+    </div>
+
+    <!-- 占位页面 -->
+    <div id="pro" class="page">
+        <div class="card">
+            <h2>PRO 深度鉴定（开发中）</h2>
+            <p style="margin-top:10px; color:#a9b1d6;">包含50道深度题目、专业历史分析报告、一对一认知解读，敬请期待。</p>
+        </div>
+    </div>
+    <div id="hair" class="page">
+        <div class="card">
+            <h2>发型鉴定（开发中）</h2>
+            <p style="margin-top:10px; color:#a9b1d6;">基于清代发型文化，检测对剃发易服的认知倾向，敬请期待。</p>
+        </div>
+    </div>
+    <div id="bank" class="page">
+        <div class="card">
+            <h2>题库下载（开发中）</h2>
+            <p style="margin-top:10px; color:#a9b1d6;">提供完整题库的Excel/Markdown版本下载，支持二次创作，敬请期待。</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==========================
+// 1. 页面切换核心功能
+// ==========================
+function showPage(id) {
+    // 隐藏所有页面
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // 显示目标页面
+    document.getElementById(id).classList.add('active');
+    // 更新导航栏激活状态
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    // 找到对应导航链接并激活
+    const navLinks = document.querySelectorAll('.nav-links a');
+    navLinks.forEach(link => {
+        if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(`showPage('${id}')`)) {
+            link.classList.add('active');
+        }
+    });
+    // 如果是点击导航栏触发的，激活当前点击的链接
+    if (event && event.target.tagName === 'A') {
+        event.target.classList.add('active');
+    }
+}
+
+// ==========================
+// 新增：博客管理功能
+// ==========================
+// 博客基础数据
+const blogData = [
+    {
+        id: 0,
+        title: "清粉是怎么形成的？",
+        summary: "从辫子戏聊起...",
+        content: "",
+        lastEdit: ""
+    },
+    {
+        id: 1,
+        title: "清朝有领土贡献和人口贡献吗？",
+        summary: "用第一性击破清粉逻辑...",
+        content: "",
+        lastEdit: ""
+    },
+    {
+        id: 2,
+        title: "为什么要跳出纵向对比视角，学会横向对比？",
+        summary: "纵向看发展，横向看对比...",
+        content: "",
+        lastEdit: ""
+    },
+    {
+        id: 3,
+        title: "清朝比其他封建王朝到底有哪些不一样？",
+        summary: "清朝的独特之处及对近代落后的责任...",
+        content: "",
+        lastEdit: ""
+    }
+];
+
+// 当前编辑的博客ID
+let currentBlogId = 0;
+
+// 从本地存储加载博客数据
+function loadBlogData() {
+    try {
+        const savedBlogs = localStorage.getItem('blogData');
+        if (savedBlogs) {
+            const parsedBlogs = JSON.parse(savedBlogs);
+            // 合并保存的数据到原始数据
+            parsedBlogs.forEach(savedBlog => {
+                const index = blogData.findIndex(b => b.id === savedBlog.id);
+                if (index !== -1) {
+                    blogData[index].content = savedBlog.content;
+                    blogData[index].lastEdit = savedBlog.lastEdit;
+                }
+            });
+        }
+    } catch (e) {
+        console.log('加载博客数据失败:', e);
+    }
+}
+
+// 保存博客数据到本地存储
+function saveBlogDataToStorage() {
+    try {
+        localStorage.setItem('blogData', JSON.stringify(blogData));
+    } catch (e) {
+        console.log('保存博客数据失败:', e);
+    }
+}
+
+// 打开博客详情页
+function openBlogDetail(blogId) {
+    currentBlogId = blogId;
+    const blog = blogData.find(b => b.id === blogId);
+    
+    if (blog) {
+        // 设置博客标题
+        document.getElementById('blogDetailTitle').textContent = blog.title;
+        // 设置最后编辑时间
+        const editTime = blog.lastEdit || '从未编辑';
+        document.getElementById('lastEditTime').textContent = editTime;
+        // 设置内容显示区
+        document.getElementById('blogContentDisplay').textContent = blog.content || '暂无内容，点击下方编辑框添加文章内容...';
+        // 设置编辑框内容
+        document.getElementById('blogContentEditor').value = blog.content || '';
+        
+        // 显示博客详情页
+        showPage('blog-detail');
+        // 激活导航栏的博客链接
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        document.querySelectorAll('.nav-links a').forEach(a => {
+            if (a.getAttribute('onclick') && a.getAttribute('onclick').includes("showPage('blog')")) {
+                a.classList.add('active');
+            }
+        });
+    }
+}
+
+// 保存博客内容
+function saveBlogContent() {
+    const content = document.getElementById('blogContentEditor').value;
+    const blog = blogData.find(b => b.id === currentBlogId);
+    
+    if (blog) {
+        blog.content = content;
+        // 设置最后编辑时间
+        const now = new Date();
+        blog.lastEdit = now.toLocaleString('zh-CN');
+        
+        // 更新显示区
+        document.getElementById('blogContentDisplay').textContent = content || '暂无内容，点击下方编辑框添加文章内容...';
+        document.getElementById('lastEditTime').textContent = blog.lastEdit;
+        
+        // 保存到本地存储
+        saveBlogDataToStorage();
+        
+        alert('文章保存成功！内容已存储在本地浏览器中。');
+    }
+}
+
+// 清空博客内容
+function clearBlogContent() {
+    if (confirm('确定要清空这篇文章的内容吗？')) {
+        const blog = blogData.find(b => b.id === currentBlogId);
+        if (blog) {
+            blog.content = "";
+            document.getElementById('blogContentEditor').value = "";
+            document.getElementById('blogContentDisplay').textContent = "暂无内容，点击下方编辑框添加文章内容...";
+            
+            // 保存到本地存储
+            saveBlogDataToStorage();
+        }
+    }
+}
+
+// ==========================
+// 2. 保留原有所有题库和核心逻辑（替换所有明粉为清粉）
+// ==========================
+const defaultQuestions = [
+    { title: "你认为清朝是否是中国古代最强盛的封建王朝？", options: [{ text: "是，人口和领土都是旷世未有", score: 5 }, { text: "否，在横向对比维度，清朝开始落后于世界", score: -5 }] },
+    { title: "你对康乾盛世的描述是否认可", options: [{ text: "认可，人口突破三亿，百姓负担低，轻徭薄赋", score: 5 }, { text: "不认可，起义连绵不绝，绝大多数人生活在生死线上", score: -5 }] },
+    { title: "如果穿越，你更倾向于", options: [{ text: "清朝", score: 5 }, { text: "明朝", score: -5 }] },
+    { title: "西方（例如英法意）有法治的传统，中国儒家传统是人治社会", options: [{ text: "正确，西方早在古罗马时期就有《十二铜表法》，西塞罗是律师的鼻祖，这是法治的体现", score: 5 }, { text: "错误，中国自从先秦就有成文法律体系，欧洲直到近代还有不少使用习惯法", score: -5 }] },
+    { title: "你认为清朝的人口滋生和清王朝的制度、君主水平是否有关", options: [{ text: "是，清朝皇帝尊重儒家伦理，强调以民为本，各项制度都是按此方针制定执行", score: 5 }, { text: "否，主要还是生产力自身的提升，和清朝皇帝的主观意志没什么关系", score: -5 }] },
+    { title: "清朝给回族等少数民族加上反犬旁，属于民族歧视的一种形式", options: [{ text: "是，清朝的民族压迫针对各个民族，这时它们反动性的明显象征", score: -5 }, { text: "否，这是沿袭汉文明的华夷之辩，古代汉人也喜欢到处叫东夷西羌南蛮北戎", score: 5 }] },
+    { title: "朱厚照下江南到处瞎胡闹，是明代君主昏庸的典型表现", options: [{ text: "No!康熙六下江南，比起朱厚照一下江南，也不知道是谁劳民伤财祸害一方", score: -5 }, { text: "Yes!这就是明朝皇帝昏庸的表现，清朝任何一个皇帝都做不出这种荒唐事", score: 5 }] },
+    { title: "你是否认为现代中国的版图是清朝奠定的（或者清朝领土贡献论）？", options: [{ text: "是，清朝是第一个用威斯特伐利亚体系奠定领土基础的王朝，对于边区的实控比起历朝历代显著增强", score: 5 }, { text: "否，中国的版图法理是自古以来而非自清以来，现代实际领土是人民解放军一寸寸打下来的", score: -5 }] },
+    { title: "你是否认为清承明制，清朝的弊病并不存在显著特殊性，而是前朝的锅？", options: [{ text: "认可，清朝的各种制度都是延续明朝，有问题也是明朝或以前的封建王朝的锅", score: 5 }, { text: "不认可，清朝明面上延用明制，但实际上大肆篡改，例如在民族问题上存在显著歧视等等，这些都是前朝没有的", score: -5 }] },
+    { title: "《红楼梦》的作者是洪升或曹寅，具有反清思想，你对此观点的态度是？", options: [{ text: "不认可，索隐派喜欢牵强附会", score: 5 }, { text: "认可/不绝对排斥，胡适那些民国大师的水平好不到哪去", score: -5 }] },
+    { title: "你认为1840年的英国到底是怎样的一个制度？", options: [{ text: "资本主义强国，各方面领先全世界，号称日不落帝国", score: 5 }, { text: "典型的封建制度，大规模实行领主分封，例如德比伯爵、索尔兹伯里伯爵都是有名的大地主", score: -5 }] },
+    { title: "你认为乾隆时期的沙俄水平如何？", options: [{ text: "经过彼得大帝、叶卡捷琳娜大帝的改革，在当时的世界范围已经属于头等强国，擅长在各个地形区作战，同时期的清朝受到传统天朝上国和儒家的天下观影响，丧失了积极进取的能力，盖章隆再英明也无法追上沙俄", score: 5 }, { text: "与晚清时期有明显差别，尤其在军事上，即使是征服中亚还经常打败仗，东扩主要以河流沿线为据点，这些自然地形并非沙皇一拍脑门形成的", score: -5 }] },
+    { title: "您认为明治维新时期日本政治有什么明显变化？", options: [{ text: "实行君主立宪制，限制天皇权力，使得主权在民/议会，摆脱了长期影响日本政治的儒家君主专制文化", score: 5 }, { text: "通过废藩置县、版籍奉还等一系列举措，在政治、军事和经济等领域实行中央集权，天皇权力集中加强", score: -5 }] },
+    { title: "清军入关时的行径，例如扬州十日、嘉定三屠等等", options: [{ text: "这是历史上常见的现象，不足为奇，例如白起坑杀四十万降卒，明朝对各个少数民族也进行了剃发易服，清军入关只是一次复刻性的报复，虽然不对，但并不特殊", score: 5 }, { text: "这就是赤裸裸的暴行，虽然古代战争也有很惨烈的，但杀害的一般是交战人员和战俘，对平民大规模屠戮是非常少的，清军入关的行为旷世罕有，就应该批判", score: -5 }] },
+    { title: "明朝皇帝普遍怠惰，清朝皇帝普遍勤政", options: [{ text: "认可，明朝皇帝奇葩多，清朝皇帝中规中矩", score: 5 }, { text: "不认可，明朝内阁在起作用，不能以是否上朝判断皇帝是否尽职尽责", score: -5 }] },
+    { title: "乾隆的十全武功充分体现出其超越明朝历代皇帝的军事水准？", options: [{ text: "是，乾隆水平吊打秦皇汉武", score: 5 }, { text: "否，乾隆打的胜仗都是捏软柿子", score: -5 }] },
+    { title: "乾隆一生作诗四万多首", options: [{ text: "这是他汉化的表现，对丰富文化作出了相当的贡献", score: 5 }, { text: "乾隆确实有一定的文化造诣，但天赋也就那样，无誉无毁", score: 0 }, { text: "这只是他附庸风雅，他乱涂乱画乱盖破坏的文物更多", score: -5 }] },
+    { title: "乾隆编纂《四库全书》是一场对文化的浩劫，危害性远大于所谓的'焚书坑儒'", options: [{ text: "认可，有大量文化典籍本销毁或篡改", score: -5 }, { text: "不认可，这是文化事业上的盛举，比《永乐大典》珍贵多了", score: 5 }] },
+    { title: "你是否认为明朝的识字率要高于清朝？", options: [{ text: "认可，明朝民间讲学风气浓厚，小说井喷", score: -5 }, { text: "不认可，文字狱就是明朝的特色，文官集团动不动挨板子", score: 5 }] },
+    { title: "清朝对宗室的治理态度比明朝更科学？", options: [{ text: "是的", score: 5 }, { text: "不是", score: -5 }] },
+    { title: "清朝是不是和平退位？", options: [{ text: "是的，隆裕太后亲自认可民国，这在传统汉人王朝是极其少见的", score: 5 }, { text: "不是，当时清朝是知道再不退位就小命难保才被迫退位的，而且后来还有张勋复辟和伪满洲国等破事", score: -5 }] },
+    { title: "有人说清朝的赈灾次数远高于唐朝，并拿出现存第一手工作档案进行证明", options: [{ text: "相信他，毕竟都有史料了", score: 5 }, { text: "不确定，拿来我看看再说", score: 0 }, { text: "我信你个鬼，唐朝现存第一手工作档案因为时间久远，原本数量就少！", score: -5 }] },
+    { title: "文艺复兴时期，明朝还在搞朝贡体系，说明此时中国已经开始落后于世界", options: [{ text: "是的，这是欧洲近代启蒙的起点，同时期明人还在读四书五经，因此近代落后的责任主要在明朝，清朝只是没能力挽狂澜罢了", score: 5 }, { text: "不是，文艺复兴本质只是人类知识枢纽的地理转移，并不是所谓的思想启蒙，当时的明朝并未开始落后于世界", score: -5 }] },
+    { title: "朱元璋的鞋拔子脸到底是怎么来的？", options: [{ text: "本来就长那样嘛，又不是现代网友画的", score: 5 }, { text: "朱元璋长相正常，是他儿子朱棣为了继位合法性而创造出的异相", score: 0 }, { text: "明显是后人画的，清朝人有重大嫌疑，古代异相可没见过是搞丑相的", score: -5 }] },
+    { title: "你是否认为光荣革命是一场资产阶级领导的进步革命？", options: [{ text: "是的，这是英国走向宪政的关键一步，可惜同时期的康熙大帝被君主专制的惯性拖累了", score: 5 }, { text: "不是，本质上是天主教和新教的冲突，由不同的群体展现出来而已", score: -5 }] },
+    { title: "你如何看待清朝的闭关锁国政策？", options: [{ text: "是必要的自我保护，避免西方势力渗透", score: 5 }, { text: "是导致中国落后的重要原因，错失发展机遇", score: -5 }] },
+    { title: "清朝对宗室的治理态度比明朝更科学？", options: [{ text: "是的，明朝就是养猪，明末宗室将近100人", score: 5 }, { text: "各有优劣，一个分封到地方，一个在京城", score: 0 }, { text: "不是，清朝的宗室压根没有地方官的牵制，还享有不少给予满蒙贵族身份的民族特权，明朝藩王素质虽然良莠不齐，但地方官是可以一定约束的", score: -5 }] },   
+    { title: "内藤湖南的“唐宋变革论”认为中国进入宋朝后就开始封闭保守，需要草原文明或异族输血才能延续", options: [{ text: "这正是民族融合的重要性，元朝和清朝对中国宋朝以后的文明延续有明显贡献", score: 5 }, { text: "唐宋确实变化大，但文明价值本身没有变得闭塞僵化，儒家仍然可以维系社会正常运转", score: -5 }] },   
+    { title: "关于汉服复兴运动的本质是？", options: [{ text: "cos汉人，搞封建文化回魂，是大汉族主义者展示血统的作秀", score: 5 }, { text: "是对我们博大精深的传统文化的一种自豪与继承，认可历史是一脉相承的，而非原旨复古", score: -5 }] },
+    { title: "元朝、清朝版图都比明朝大，说明草原文明对大一统的管理上限更高", options: [{ text: "是的，汉人传统文化较为封闭，只喜欢看自己的一亩三分地，缺乏创新与开拓精神", score: 5 }, { text: "错了，这个结论本身就是基于双标得出的，况且不同文明的治理重心本来就不同，怎么不比谁对内地的效率更高？", score: -5 }] },
+    { title: "张勋复辟和袁世凯称帝，哪个对后世的负面影响更大？", options: [{ text: "袁世凯称帝，那可是儒家文化落后的再次体现", score: 5 }, { text: "张勋复辟，这直接鼓动了大量遗老遗少，后来的伪满与这种风气也有密切关系", score: -5 }] },
+    { title: "你对晚清的普遍印象", options: [{ text: "具有进取精神，洋务运动、戊戌变法、清末新政展现出对西方先进科技思想的追求，打破了传统王朝的天朝上国心态", score: 5 }, { text: "一方面有各种丧权辱国的条约，另一方面也有不少亮点，比如学习西方，功过参半", score: 0 }, { text: "丧权辱国，各种条约数不胜数，连日本这种刚刚工业化起步的农业国都打不过，识字率不到1%，简直凄凄惨惨戚戚，所谓的现代化都是为了维系他们的特权才搞的", score: -5 }] },
+    { title: "你是否认为二月河三部曲《康熙王朝》《雍正王朝》《乾隆王朝》代表了国产剧的巅峰？", options: [{ text: "是的，完美还原了中国古代最后一个盛世的辉煌，有助于年轻人了解历史", score: 5 }, { text: "非也，这种作品存在大量美化清朝的倾向，并非描述事实，可能会对观众形成误导", score: -5 }] },
+    { title: "清朝对台湾的综合治理水平远高于明朝", options: [{ text: "认可，施琅大将军收复台湾，功德无量，《马关条约》不赖清帝，赖儒家文化的僵化", score: 5 }, { text: "不认可，台湾岛上常常起义，反而是明朝治理更好，维护岛民权益", score: -5 }] },
+    { title: "关于《扬州十日记》", options: [{ text: "记载的死亡人数过分夸大，而且书籍本身就是革命党人从日本带回来的，非常不客观", score: 5 }, { text: "记载死亡人数没有问题，而且清中期就有人偷偷刊刻，根本不是从日本带回来的", score: -5 }] },
+    { title: "你对'中兴名臣'曾国藩、李鸿章、胡林翼等态度", options: [{ text: "平定太平天国，戡乱有功，推行洋务，为晚清续命50年，功大于过", score: 5 }, { text: "刽子手，残酷镇压农民起义，心理扭曲，这也叫名臣？", score: -5 }] },
+    { title: "康熙的永不加赋是————", options: [{ text: "善政，减免农民的负担，历朝历代闻所未闻，真是仁德之君", score: 5 },{ text: "确实有想法，但下面人执行坏了，搞出八成火耗，但康熙毕竟没有民建经历，不知者无罪", score: 0 }, { text: "华而不实，博美名罢了，当时即使不加税原本的赋税就高得离谱", score: -5 }] },
+    { title: "关于多尔衮是民族英雄的说法", options: [{ text: "正确的，每个民族都可以有自己的民族英雄，不能只允许汉人有", score: 5 }, { text: "错误的，民族英雄固然可以是多民族的，但不能强行凑数，多尔衮暴虐嗜杀，而岳飞这样的民族英雄可没对金人滥杀无辜", score: -5 }] },
+    { title: "你是否认为，清朝的内阁制度比明朝的内阁制度对于国家治理效率更高，更有助于实现儒家推崇的轻徭薄赋、以民为本的政策？", options: [{ text: "是的", score: 5 }, { text: "差不多吧", score: 0 }, { text: "不是", score: -5 }] },
+    { title: "工业革命需要思想解放，主权在民，君主专制是不可能产生工业革命，所以不论明朝还是清朝都不可能出现工业革命", options: [{ text: "正确，这是小农经济的局限性，清朝对此不负特殊责任", score: 5 }, { text: "错，工业革命与思想和制度没有必然关系，沙俄直到20世纪初期也是君主专制，怎么就没有出现工业革命，清朝必须为落后于时代负责", score: -5 }] },
+    { title: "《少年中国说》是梁启超为了民族崛起而创作的，居功至伟", options: [{ text: "的确，这是他为了救亡图存大公无私的体现", score: 5 }, { text: "恐怕没这么简单，这篇创作于1901年，梁启超极有可能存有私心，他想要强大的国要以维护光绪等满洲君主为基础", score: -5 }] },
+    { title: "关于满蒙传统收继婚，你更认可", options: [{ text: "这是他们的习俗，就像中国古代也有周礼规定婚姻习俗，不能因为个人身份的不同而认为他们的风俗落后", score: 5 }, { text: "各民族间都有优秀的风俗，但也都有糟粕，收继婚就是满蒙风俗中的糟粕，不符合社会生产力发展趋势", score: -5 }] },
+    { title: "以下两个观点，请问你更认可？", options: [{ text: "明朝的社会流动性更强，因为许多军户、匠户出身的都能成为庶吉士乃至入阁拜相，没有世家背景的人也更容易考取功名", score: -5 }, { text: "清朝的社会流动性更强，实现民族融合，满人等少数民族入仕的比例更高，不像明朝仅限于汉人群体", score: 5 }] },
+    { title: "成化犁廷的历史功绩？", options: [{ text: "很少/没有，因为这是对少数民族的一次系统性屠戮", score: 5 }, { text: "显著，因为这是反抗边疆地区的侵扰", score: -5 }] },
+    { title: "比起马列五老（范文澜、翦伯赞、侯外庐、郭沫若、吕振羽）对清朝的定性，新清史更具有客观性", options: [{ text: "认可", score: 5 }, { text: "不认可", score: -5 }] },
+    { title: "李朝延用崇祯年号到亡国，主要是因为", options: [{ text: "政治作秀罢了", score: 5 }, { text: "真心认为明朝是正朔", score: -5 }] },
+    { title: "上海陆家嘴的由来", options: [{ text: "不重要，现代都是商业区金融中心，要体现现代性，与过去割裂，没必要搞清楚来源", score: 5 }, { text: "陆家嘴的由来是明人陆深，有必要了解尊重历史文化，才能真正面向未来", score: -5 }] },
+    { title: "福州有个地方叫思儿亭，传说是戚继光斩杀违反军令的儿子，而这个故事与事实不符", options: [{ text: "本质就是谣言，我们做历史必须考据，不能任由这种伪历史成为文化", score: 5 }, { text: "思儿亭更多是表达戚继光的军令严明和抗击倭寇侵略的精神，不是用来考据的，应该保留并推广", score: -5 }] },
+    { title: "正月不剃头的由来？", options: [{ text: "就是封建迷信，诅咒而已，从来就是糟粕", score: 5 }, { text: "最早是表示思旧而非死舅，怀念明朝，具有正当性", score: -5 }] },
+    { title: "清朝不少皇帝称赞朱元璋，说明他们心胸开阔，尊重明朝，是真心实意为明朝报仇的（剿灭农民军）", options: [{ text: "是，清朝皇帝入华夏则华夏之，比不少汉人王朝对儒家礼仪更了解更尊重", score: 5 }, { text: "不是，这只是收买人心的手段，对于儒家礼仪文化的破坏至深至巨", score: -5 }] },
+    { title: "再造华夏的概念最早是谁提出的？", options: [{ text: "京都学派，内藤湖南等日本学者为了搞侵略而提出", score: 5 }, { text: "明朝人（例如蔡清），认为朱元璋扫除了元朝的各种弊政旧俗", score: -5 }] },
+    { title: "你是否认为清朝的税收体系比明朝的更科学？", options: [{ text: "是", score: 5 }, { text: "否", score: -5 }] },
+    { title: "如何看待鸦片战争同时期英阿战争的英军惨败？", options: [{ text: "多斯特大帝没有开设孔庙，导致阿富汗的军事精神勃勃生机", score: 5 }, { text: "清军作战能力低下，与坚船利炮没有必然关系", score: -5 }] },
+    { title: "清初四川人口锐减的主要原因你认为是？", options: [{ text: "明军和农民军造成的", score: 5 }, { text: "清军造成的", score: -5 }] },
+    { title: "恺加王朝于1905年前后击退了奥斯曼帝国的入侵，清军于10年前签订了《马关条约》", options: [{ text: "这有什么可比性，奥斯曼是西亚病夫，日本可是资本主义工业强国", score: 5 }, { text: "当时日本的工业也刚刚起步，农业仍然是支柱产业，奥斯曼帝国也已经进行了坦齐马特，清军还不如恺加王朝", score: -5 }] },
+    { title: "拿破仑（一世）时期，法国是什么性质的国家？", options: [{ text: "欧洲新兴工业强国", score: 5 }, { text: "以农业为主，工业化刚刚起步", score: -5 }] },
+    { title: "关于《狼图腾》等同类作品", options: [{ text: "有积极意义，让我们避免狂妄自大的天朝上国心态，即使有不同观点也属于言论自由范围", score: 5 }, { text: "有消极意义，否定传统文化的精华部分，强行用唯心主义的民族性格等解构认同感，这种恶劣影响不能以言论自由为幌子", score: -5 }] },
+    { title: "你认为清朝的人口滋生和清王朝的制度、君主水平是否有关", options: [{ text: "是，清朝皇帝尊重儒家伦理，强调以民为本，各项制度都是按此方针制定执行", score: 5 }, { text: "否，主要还是生产力自身的提升，和清朝皇帝的主观意志没什么关系", score: -5 }] },
+    { title: "明末渊虚之羽是不是一款好游戏？", options: [{ text: "的确，这是一款再现历史的国产游戏，是新一代魂类游戏的代表作", score: 5 }, { text: "不是，为什么偏偏不能打清军？制作组的私心和倾向太明显了", score: -5 }] },
+    { title: "清末修律时某受虐旗人妇女以暴制暴误杀丈夫，证据存疑且有司法优待，中华法系汉臣主张终身监禁（至少15年不得假释）或绞监候乃至绞立决，修律派（主张借用德国刑法）主张可判十年。", options: [{ text: "德国法律开明先进，尊重妇女权益，传统儒家文化具有系统性性别歧视", score: 5 }, { text: "这确实是由进步意义的，但中华法系毕竟形成于2000年前，不能以现代人衡量古代标准，承认德国传统比华夏传统优秀并非妄自菲薄", score: 0 }, { text: "中华法系才是公正和现代性的象征，认为女性有能力承担同等刑责，大陆法系本质是认为女性担责能力不如男性才轻判，而且性别平等维护的是合法权益，不是犯罪后的权益", score: -5 }] },
+    { title: "你是否认为清朝的税收体系比明朝的更科学？", options: [{ text: "是", score: 5 }, { text: "否", score: -5 }] },
+    { title: "康熙爱好科学却推行不下去，怎么看待？", options: [{ text: "儒教官员因为秦制和孔老二的思想，对外来事物如洪水猛兽，拒绝推行", score: 5 }, { text: "康熙自己就没想推行，怕人用了危机自己的统治", score: -5 }] },
+    { title: "你是否认为宋明时期的理学和清朝时期的训诂学一脉相承", options: [{ text: "是的，就是因为宋明理学开始内敛蔽塞，导致清朝的学术风气更加文本主义", score: 5 }, { text: "不是，宋明理学真正的到了清朝才被彻底僵化，训诂学的爆发与清朝文字狱关系更大", score: -5 }] },
+    { title: "你认为朱元璋屠湖南的传说是否可信？", options: [{ text: "可信度大/板上钉钉，因为民间朱元璋屠湖南的说法已经流传许久，还有不少故事和文化习俗佐证", score: 5 }, { text: "可信度低/不可信，当时就没有一个行政区叫湖南，而且朱元璋的主战场也不在湖南", score: -5 }] },
+    { title: "清朝的统治核心与宋明汉唐等传统封建王朝有明显区别", options: [{ text: "不认可，不都是皇权和士绅大地主为基础吗？", score: 5 }, { text: "认可，清朝本质就是套着封建王朝的以马治人模式，关外马队才是治理核心", score: -5 }] },
+    { title: "秘密立储比起立嫡立长具有优势，可以避免皇储间的斗争", options: [{ text: "的确，秘密立储可以规避长子昏庸的情形（如司马衷），不论是乾隆、嘉庆、道光还是咸丰都没有经历过皇位争夺与搏杀，为维护国家政治运转提供了有效保障", score: 5 }, { text: "恰恰相反，秘密立储保证了皇帝随心所欲地挑选继承人，且储君为了征得这一名额也可以相互暗害，而皇帝的决策如果失当，大臣也失去了劝谏的机会，从长期看是不如嫡长子继承制的", score: -5 }] },
+    { title: "大家认为‘满城’是个怎样的制度", options: [{ text: "有效促进民族融合，在战时有优秀的防御作用", score: 5 }, { text: "赤裸裸的种族隔离，为了防止被主体定居民族同化或者反抗，把满人全部限制在工事之内居住。如果是为了抵御外侮，直接按照内外城建设不久行了吗？待到秋来双十日，‘满城’尽带黄金甲", score: -5 }] },
+    { title: "您觉得清军对少数民族的屠杀，责任在谁？", options: [{ text: "虽然清军入关前就干过不少类似的，最高决策者大多是旗人，皇帝也有拍板权，但责任主要在征服汉地后所占然的秦制儒家文化", score: 5 }, { text: "这是内亚蛮族产训一体、以战养战的一贯作风", score: -5 }] },
+    { title: "如果明朝能撑到1840年，它面对列强的表现能明显优于清朝", options: [{ text: "认可，明朝和清朝本来就是两套治理模式，明朝对于工业化、近代化的制约要显著小于清朝", score: -5 }, { text: "不认可，明清都是封建王朝，封建社会一个样，都必然落后于以资本主义为主的列强", score: 5 }] },
+    { title: "对于戊戌变法的态度", options: [{ text: "救亡图存的伟大尝试，打破数千年传统文化的桎梏，学习西方先进的思想制度，虽败犹荣", score: 5 }, { text: "本质和清末新政一样是清朝为维护统治的被迫尝试，是光绪等皇族为了夺权的自私目的而支持的", score: -5 }] },
+    { title: "满族人普遍是满蒙八旗的后代，精神清朝人，存在严重的历史认知误区", options: [{ text: "对的，他们需要多补习历史，认清自己祖上的罪恶", score: -1000 }, { text: "错误，这是真正破坏民族团结的行为，强行把民族和朝代进行绑定，根本没有征求过满族同胞的意见", score: -5 }] },
+    { title: "关于清朝灭亡的原因，你更认可", options: [{ text: "清朝统治者或多或少接触到近代思想，对民间的革命反抗运动存有一定同情，打压力度较之历代王朝要轻，因此革命党的几率更大", score: 5 }, { text: "清末已经烂到根里了，除了少数既得利益者，包括革命党等绝大多数人都支持反清运动，连北洋军都反水", score: -5 }] },
+    { title: "乾隆五次蠲免钱粮是什么？", options: [{ text: "善政！为农民减轻负担，说明清朝皇帝早已放弃满洲本位，学习孔老夫子的文化", score: 5 }, { text: "文字游戏！本质是A省蠲免由B省增派，没有任何实际实惠", score: -5 }] },
+    { title: "排满属于辛亥革命的一个主要局限性", options: [{ text: "没错，当时绝大多数满人都没有杀人越货，有不少旗人仅仅因为被怀疑就被处死，这是很不人道的", score: 5 }, { text: "错误，辛亥革命的局限性恰恰是对遗老遗少过于宽容，甚至保留《清室优待条件》，惹出后来一档子事", score: -5 }] },
+    { title: "东三省的IP和北京IP普遍都是清粉", options: [{ text: "没错，以后学习工作别去这些地方，省得被忽悠", score: -1000 }, { text: "错误，这是地域歧视，历史观和地域之间没有对应关系", score: -5 }] },
+    { title: "元清对于草原的治理高于传统的汉唐宋明，说明", options: [{ text: "元朝和清朝的君主治理水平较高，眼界较为开阔，而汉人王朝受限于中原基本盘，很多超出认知的事想不到", score: 5 }, { text: "汉人和草原的社会结构、面临的防务成本、地理地形因素都有明显区别，元清对中原的治理水平也远低于宋明汉唐", score: -5 }] },
+    { title: "对于中华法系的凌迟等酷刑", options: [{ text: "这是汉人的传统糟粕，满洲入关压根没有，连沈家本、伍廷芳在清末修律时都明确指出了", score: 5 }, { text: "把凌迟等刑罚称为酷刑本身就是一种西方语言霸权，因为古代凌迟往往针对重罪犯，西方也有针对猎巫的火刑，满洲也有野蛮的殉葬", score: -5 }] },
+    { title: "清朝比起明朝", options: [{ text: "更开放，清代的外销瓷遍地都是，也没有真正海禁，不像明朝寸板不得下海。清末更是与各国正式建交，这压根就是个现代国家", score: 5 }, { text: "更蔽塞，清代的外交基本都是做做样子，以天朝上国的姿态故步自封，晚清被迫通商是清政府的耻辱，有什么好吹的？", score: -5 }] }
+];
+
+// 初始化题库
+let questionBank = [...defaultQuestions];
+
+// 全局变量
+let selectedQuestions = [];
+let idx=0, score=0, sel=null;
+let scoreDetails = { positive:0, negative:0, total:0 };
+
+// 统计 - 完善localStorage异常处理
+let totalTests = 0;
+let resultStats = { 
+    extremeQing:0, 
+    mildQing:0, 
+    neutral:0, 
+    obviousAnti:0, 
+    strongAnti:0,
+    wrongThought:0 // 新增错误思想统计
+};
+
+// 安全读取localStorage
+function safeGetStorage(key, defaultValue) {
+    try {
+        const value = localStorage.getItem(key);
+        return value ? (key === 'totalTests' ? Number(value) || 0 : JSON.parse(value)) : defaultValue;
+    } catch (e) {
+        console.log('localStorage读取失败，使用默认值:', e);
+        return defaultValue;
+    }
+}
+
+// 安全写入localStorage
+function safeSetStorage(key, value) {
+    try {
+        localStorage.setItem(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+    } catch (e) {
+        console.log('localStorage写入失败:', e);
+    }
+}
+
+// 初始化统计数据
+totalTests = safeGetStorage('totalTests', 0);
+resultStats = safeGetStorage('resultStats', resultStats);
+
+// ==========================
+// 3. 测试核心功能（完全保留原有逻辑）
+// ==========================
+// 随机抽20题
+function randomSelectQuestions(n=20) {
+    const arr = JSON.parse(JSON.stringify(questionBank));
+    const res = [];
+    const take = Math.min(n, arr.length);
+    for(let i=0;i<take;i++){
+        const ri = Math.floor(Math.random()*arr.length);
+        res.push(arr[ri]);
+        arr.splice(ri,1);
+    }
+    return res;
+}
+
+// 开始测试
+function startTest() {
+    selectedQuestions = randomSelectQuestions(20);
+    idx=0; score=0; sel=null; 
+    scoreDetails={positive:0,negative:0,total:0};
+    showPage('test');
+    loadQuestion();
+}
+
+// 加载题目
+function loadQuestion() {
+    if(idx >= selectedQuestions.length) return showResult();
+    const q = selectedQuestions[idx];
+    document.getElementById('qtitle').textContent = `${idx+1}. ${q.title}`;
+    const optsContainer = document.getElementById('opts'); 
+    optsContainer.innerHTML='';
+    
+    q.options.forEach(opt=>{
+        const optEl = document.createElement('div');
+        optEl.className = 'option';
+        optEl.textContent = opt.text;
+        optEl.onclick = ()=>{
+            // 清除其他选项选中状态
+            document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));
+            // 设置当前选中状态
+            optEl.classList.add('selected');
+            sel = opt.score;
+            document.getElementById('nextBtn').disabled = false;
+        };
+        optsContainer.appendChild(optEl);
+    });
+    
+    document.getElementById('progress').textContent = `第 ${idx+1}/${selectedQuestions.length} 题`;
+    document.getElementById('nextBtn').disabled = true;
+    document.getElementById('nextBtn').onclick = ()=>{
+        score += sel;
+        // 统计分数明细
+        if(sel > 0) {
+            scoreDetails.positive += sel;
+        } else {
+            scoreDetails.negative += sel;
+        }
+        scoreDetails.total += Math.abs(sel);
+        idx++; 
+        loadQuestion();
+    };
+}
+
+// 显示结果（修改分数区间判断逻辑）
+function showResult() {
+    showPage('result');
+    document.getElementById('finalScore').textContent = score + ' 分';
+    
+    let desc, key;
+    // 修改：错误思想仅针对 score < -100（不含等于）
+    if (score < -100) { // 仅小于-100才判定为错误思想
+        desc = "反对清朝没问题，但不能失去最基本的底线，你选择了有思想错误的选项，必须严厉批评！";
+        key = "wrongThought";
+    } else if (score >= 75) {
+        desc = "极端清粉，提醒一句，大清亡了一百多年了！";
+        key = "extremeQing";
+    } else if (score >= 25) {
+        desc = "温和清粉，对清朝有明显好感，建议先从少看辫子戏做起";
+        key = "mildQing";
+    } else if (score >= -25) {
+        desc = "中立，能够认识到清朝的明显问题，但还有进一步了解的空间";
+        key = "neutral";
+    } else if (score >= -75) {
+        desc = "明显反清，不错，你已经认识到清朝比起其他封建王朝的独特负面影响，再接再厉哦！";
+        key = "obviousAnti";
+    } else { // -75 > score >= -100（包含-100）
+        desc = "强烈反清，非常好，很有质疑精神，对于现有内亚本位历史叙事提出根本性挑战！但也要注意不要走向历史虚无主义";
+        key = "strongAnti";
+    }
+    
+    document.getElementById('resultDesc').textContent = desc;
+    renderScoreBars();
+    
+    // 更新统计
+    resultStats[key]++; 
+    totalTests++;
+    
+    // 保存数据
+    safeSetStorage('resultStats', resultStats);
+    safeSetStorage('totalTests', totalTests);
+    
+    updateAll();
+}
+
+// ==========================
+// 4. 题库管理功能（完全保留原有逻辑）
+// ==========================
+// 添加题目
+function addQuestion() {
+    const title = document.getElementById('title').value.trim();
+    const opt1 = document.getElementById('opt1').value.trim(); // +5分
+    const opt2 = document.getElementById('opt2').value.trim(); // -5分
+    const opt3 = document.getElementById('opt3').value.trim(); // 0分
+    const opt4 = document.getElementById('opt4').value.trim(); // -1000分
+
+    
+    // 基础校验
+    if(!title || !opt1 || !opt2) {
+        alert('请至少填写题目、清粉倾向选项、反清倾向选项！');
+        return;
+    }
+    
+    // 构建题目选项
+    const options = [
+        {text: opt1, score: 5},
+        {text: opt2, score: -5},
+        {text: opt3, score: 0}
+    ];
+    // 如果填写了错误思想选项，添加到题库
+    if(opt4) {
+        options.push({text: opt4, score: -1000});
+    }
+    
+    // 添加到题库
+    questionBank.push({ title, options });
+    
+    // 清空输入框
+    document.getElementById('title').value = '';
+    document.getElementById('opt1').value = '';
+    document.getElementById('opt2').value = '';
+    document.getElementById('opt3').value = '';
+    document.getElementById('opt4').value = '';
+    
+    // 更新列表
+    renderQuestionList(); 
+    updateQuestionCount();
+    
+    alert('添加成功！题目已临时保存（刷新页面后丢失）！');
+}
+
+// 删除题目
+function delQuestion(i) {
+    if(confirm('确定删除这道题目吗？删除后无法恢复！')) {
+        questionBank.splice(i, 1);
+        renderQuestionList(); 
+        updateQuestionCount();
+        alert('题目已删除！');
+    }
+}
+
+// 渲染题库列表
+function renderQuestionList() {
+    const listEl = document.getElementById('list'); 
+    listEl.innerHTML = '';
+    
+    if(questionBank.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;color:#888;padding:20px;">暂无题目</div>';
+        return;
+    }
+    
+    questionBank.forEach((q, i)=>{
+        const itemEl = document.createElement('div');
+        itemEl.style = 'padding:10px;background:#2a2a2a;margin-bottom:8px;border-radius:8px;';
+        
+        // 拼接选项文本
+        const optTexts = q.options.map(opt => `${opt.text}（${opt.score}分）`).join(' | ');
+        
+        itemEl.innerHTML = `
+            ${i+1}. ${q.title}<br>
+            <small style="color:#aaa">${optTexts}</small>
+            <button onclick="delQuestion(${i})" class="del-btn">删除</button>
+        `;
+        listEl.appendChild(itemEl);
+    });
+}
+
+// 投稿题目（新增功能）
+function submitQuestion() {
+    const title = document.getElementById('submitTitle').value.trim();
+    const opt1 = document.getElementById('submitOpt1').value.trim();
+    const opt2 = document.getElementById('submitOpt2').value.trim();
+    const opt3 = document.getElementById('submitOpt3').value.trim();
+    const opt4 = document.getElementById('submitOpt4').value.trim();
+    
+    if(!title || !opt1 || !opt2) {
+        alert('请至少填写题目、清粉倾向选项、反清倾向选项！');
+        return;
+    }
+    
+    alert('投稿成功！我们会审核后加入题库~');
+    // 清空输入框
+    document.getElementById('submitTitle').value = '';
+    document.getElementById('submitOpt1').value = '';
+    document.getElementById('submitOpt2').value = '';
+    document.getElementById('submitOpt3').value = '';
+    document.getElementById('submitOpt4').value = '';
+}
+
+// ==========================
+// 5. 数据统计与渲染（保留原有逻辑）
+// ==========================
+// 更新题目数量
+function updateQuestionCount() {
+    const count = questionBank.length;
+    document.getElementById('totalQuestionNum').textContent = count;
+    document.getElementById('qcount').textContent = count;
+}
+
+// 更新测试次数
+function updateTestCount() {
+    document.getElementById('totalTestsNum').textContent = totalTests;
+}
+
+// 渲染全局比例
+function renderGlobalRatio() {
+    const total = Object.values(resultStats).reduce((a,b)=>a+b, 0);
+    const list = [
+        {name:"极端清粉",k:"extremeQing",c:"#f43f5e"},
+        {name:"温和清粉",k:"mildQing",c:"#fb923c"},
+        {name:"中立",k:"neutral",c:"#22c55e"},
+        {name:"明显反清",k:"obviousAnti",c:"#64748b"},
+        {name:"强烈反清",k:"strongAnti",c:"#3b82f6"},
+        {name:"错误思想",k:"wrongThought",c:"#8b5cf6"} // 新增错误思想比例
+    ];
+    
+    const box = document.getElementById('globalRatioBars'); 
+    box.innerHTML = '';
+    
+    list.forEach(it=>{
+        const cnt = resultStats[it.k] || 0;
+        const pct = total ? Math.round(cnt/total*100) : 0;
+        const div = document.createElement('div');
+        div.style = 'margin-bottom:10px;';
+        div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>${it.name}</span>
+            <span>${cnt}人 · ${pct}%</span>
+        </div>
+        <div class="bar">
+            <div class="bar-fill" style="width:${pct}%;background:${it.c};"></div>
+        </div>`;
+        box.appendChild(div);
+    });
+}
+
+// 渲染分数分析条
+function renderScoreBars() {
+    const container = document.getElementById('scoreBars'); 
+    container.innerHTML = '';
+    
+    const posPct = scoreDetails.total ? Math.round(scoreDetails.positive / scoreDetails.total * 100) : 0;
+    const negPct = scoreDetails.total ? Math.round(Math.abs(scoreDetails.negative) / scoreDetails.total * 100) : 0;
+    
+    const items = [
+        {label:"清粉倾向",p:posPct,c:"#f43f5e"},
+        {label:"反清倾向",p:negPct,c:"#22c55e"}
+    ];
+    
+    items.forEach(it=>{
+        const div = document.createElement('div');
+        div.style = 'margin-bottom:10px;';
+        div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>${it.label}</span>
+            <span>${it.p}%</span>
+        </div>
+        <div class="bar">
+            <div class="bar-fill" style="width:${it.p}%;background:${it.c};"></div>
+        </div>`;
+        container.appendChild(div);
+    });
+}
+
+// 全局更新
+function updateAll() {
+    updateQuestionCount();
+    updateTestCount();
+    renderGlobalRatio();
+}
+
+// ==========================
+// 6. 初始化页面
+// ==========================
+// 初始化题库管理列表
+function initAdminPage() {
+    renderQuestionList();
+    updateQuestionCount();
+}
+
+// 页面初始化
+window.onload = function() {
+    updateAll();
+    initAdminPage();
+    // 加载博客数据
+    loadBlogData();
+}
+</script>
+</body>
+</html>'''
+
+    with open("清粉检测中心.html", "w", encoding="utf-8") as f:
+        f.write(html_content)
+    print("✅ 完整的清粉检测网站已生成：清粉检测中心.html")
+
+create_qingfen_website()
